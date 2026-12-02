@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Droid Usage</title>
+<title>Droid 额度</title>
 <style>
     * { box-sizing: border-box }
     body { margin: 0; padding: 16px; font: 13px/1.5 var(--orca-font-sans, system-ui); color: var(--orca-foreground); background: var(--orca-background) }
@@ -24,18 +24,18 @@
 </style>
 </head>
 <body>
-<header><h1>Standard usage</h1><button id="refresh" type="button">Refresh</button></header>
-<p id="message" aria-live="polite">Checking Factory usage…</p>
-<section id="rows" aria-label="Remaining quota"></section>
+<header><h1>标准额度</h1><button id="refresh" type="button">刷新</button></header>
+<p id="message" aria-live="polite">正在读取 Factory 额度…</p>
+<section id="rows" aria-label="剩余额度"></section>
 <p class="muted" id="updated"></p>
-<details id="account"><summary>Use an API key (optional)</summary>
+<details id="account"><summary>使用 API 密钥（可选）</summary>
 <form id="connect">
-    <label for="key">Factory API key</label>
+    <label for="key">Factory API 密钥</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" required maxlength="4096">
-    <button type="submit">Save key</button>
-    <button type="button" id="forget" hidden>Use Droid CLI</button>
+    <button type="submit">保存密钥</button>
+    <button type="button" id="forget" hidden>切换到 Droid 命令行</button>
 </form>
-<p class="muted">Create a key in Factory Settings → API Keys. Orca stores it in the system-protected secret store.</p>
+<p class="muted">可在 Factory 设置的「API Keys」页面创建密钥。Orca 会使用系统密钥库加密保存。</p>
 </details>
 <p id="feedback" role="alert"></p>
 <script type="module" src="./panel.js"></script>

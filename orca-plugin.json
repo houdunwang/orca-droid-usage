@@ -2,8 +2,8 @@
     "manifestVersion": 2,
     "id": "droid-usage",
     "name": "Droid Usage for Orca",
-    "version": "0.2.0",
-    "description": "Track Factory Droid quota windows and reset times in the status bar.",
+    "version": "0.2.1",
+    "description": "在 Orca 状态栏查看 Droid 剩余额度和重置时间。",
     "repository": "https://github.com/houdunwang/orca-droid-usage",
     "license": "MIT",
     "engines": { "orca": ">=1.4.248" },
@@ -11,11 +11,11 @@
     "main": "src/worker.mjs",
     "capabilities": [{ "kind": "secrets:own" }],
     "contributes": {
-        "commands": [{ "id": "usage.details", "title": "Droid Usage: Toggle quota details" }],
+        "commands": [{ "id": "usage.details", "title": "展开或收起 Droid 额度详情" }],
         "statusBarItems": [{
-            "id": "quota", "text": "Droid …", "icon": "gauge",
-            "tooltip": "Factory Droid usage", "command": "usage.details"
+            "id": "quota", "text": "Droid · 读取中", "icon": "gauge",
+            "tooltip": "查看 Droid 额度", "command": "usage.details"
         }],
-        "panels": [{ "id": "usage", "title": "Droid Usage", "icon": "gauge", "entry": "src/panel.html" }]
+        "panels": [{ "id": "usage", "title": "Droid 额度", "icon": "gauge", "entry": "src/panel.html" }]
     }
 }

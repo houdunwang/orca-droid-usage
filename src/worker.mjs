@@ -5,7 +5,7 @@ const keyName = 'factory-api-key'
 let timer
 
 export default function activate(orca, localUsage = readLocalUsage) {
-    let state = notice('Loading', 'Checking Factory usage…')
+    let state = notice('读取中', '正在读取 Factory 额度…')
     let expanded = false
     let pending
     let queue = Promise.resolve()
@@ -30,7 +30,7 @@ export default function activate(orca, localUsage = readLocalUsage) {
             // A locked secret store should not prevent reading Droid's own usage screen.
         }
         state = key ? await fetchUsage(key) : await localUsage()
-        state = { ...state, connected: Boolean(key), source: key ? 'API key' : 'Droid CLI', checkedAt: Date.now() }
+        state = { ...state, connected: Boolean(key), source: key ? 'API 密钥' : 'Droid 命令行', checkedAt: Date.now() }
         await publish()
         return state
     }
@@ -49,7 +49,7 @@ export default function activate(orca, localUsage = readLocalUsage) {
     orca.panels.handle('usage.refresh', refresh)
     orca.panels.handle('usage.connect', input => enqueue(async () => {
         const key = input?.key?.trim()
-        if (!key || key.length > 4096 || /\s/.test(key)) throw new Error('Invalid API key')
+        if (!key || key.length > 4096 || /\s/.test(key)) throw new Error('API 密钥格式无效')
         await orca.secrets.set(keyName, key)
         return load()
     }))
@@ -58,7 +58,7 @@ export default function activate(orca, localUsage = readLocalUsage) {
         return load()
     }))
     function backgroundRefresh() {
-        refresh().catch(() => orca.log('Unable to update the Droid status item.'))
+        refresh().catch(() => orca.log('无法更新 Droid 状态栏。'))
     }
     backgroundRefresh()
     timer = setInterval(backgroundRefresh, 5 * 60 * 1000)

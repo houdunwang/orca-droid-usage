@@ -6,20 +6,20 @@ const response = (fiveHour: object, weekly: object, monthly: object) => ({ limit
 
 test('status selects the tightest window and expands all three', () => {
     const data = readLimits(response(sample(1), sample(92), sample(30)))
-    assert.equal(statusItem(data, false).text, 'Droid · 7d 8% left')
+    assert.equal(statusItem(data, false).text, 'Droid · 7 天 剩余 8%')
     assert.equal(statusItem(data, false).tone, 'warning')
-    assert.equal(statusItem(data, true).text, 'Droid · 5h 99% left · 7d 8% left · 30d 70% left')
+    assert.equal(statusItem(data, true).text, 'Droid · 5 小时 剩余 99% · 7 天 剩余 8% · 30 天 剩余 70%')
 })
 
 test('uncapped and exhausted windows are distinct', () => {
     const data = readLimits(response(sample(0, true), sample(100), sample(0)))
     assert.equal(statusItem(data, false).tone, 'danger')
     const unlimited = sample(0, true)
-    assert.equal(statusItem(readLimits(response(unlimited, unlimited, unlimited)), false).text, 'Droid · Unlimited')
+    assert.equal(statusItem(readLimits(response(unlimited, unlimited, unlimited)), false).text, 'Droid · 无上限')
 })
 
 test('failure states never invent quota and never expose response text', async () => {
-    for (const [status, label] of [[401, 'Check key'], [403, 'Check key'], [429, 'Rate limited'], [503, 'Unavailable']] as const) {
+    for (const [status, label] of [[401, '检查密钥'], [403, '检查密钥'], [429, '请求过于频繁'], [503, '暂时不可用']] as const) {
         const result = await fetchUsage('test', async (_url, options) => {
             assert.equal(options.redirect, 'error')
             return new Response('sensitive diagnostic', { status })
@@ -27,9 +27,9 @@ test('failure states never invent quota and never expose response text', async (
         assert.equal(result.label, label)
         assert.deepEqual(result.rows, [])
     }
-    assert.equal((await fetchUsage('test', () => Promise.reject())).label, 'Offline')
-    assert.equal((await fetchUsage('test', async () => Response.json(response(sample(-2), {}, {})))).label, 'Unavailable')
-    assert.equal(readLimits({ usesTokenRateLimitsBilling: false }).label, 'No quota')
+    assert.equal((await fetchUsage('test', () => Promise.reject())).label, '连接失败')
+    assert.equal((await fetchUsage('test', async () => Response.json(response(sample(-2), {}, {})))).label, '暂时不可用')
+    assert.equal(readLimits({ usesTokenRateLimitsBilling: false }).label, '无滚动额度')
 })
 
 test('a successful read sends the key only to the Factory billing endpoint and preserves reset times', async () => {

@@ -20,7 +20,7 @@ function render(state) {
             const bar = document.createElement('progress')
             bar.max = 100
             bar.value = row.remaining
-            bar.setAttribute('aria-label', row.label + ' remaining quota')
+            bar.setAttribute('aria-label', row.label + '剩余额度')
             article.append(bar)
         }
         const reset = document.createElement('small')
@@ -30,7 +30,7 @@ function render(state) {
     }))
     $('forget').hidden = !state.connected
     $('updated').textContent = state.checkedAt
-        ? state.source + ' · Last checked ' + new Date(state.checkedAt).toLocaleTimeString()
+        ? state.source + ' · 上次刷新 ' + new Date(state.checkedAt).toLocaleTimeString('zh-CN', { hour12: false })
         : ''
 }
 
@@ -42,8 +42,8 @@ async function run(name, input) {
         render(await window.orca.plugin.request(name, input, { timeoutMs: 55000 }))
     } catch {
         $('feedback').textContent = name === 'usage.connect'
-            ? 'Could not save this key. Check the input and unlock the system key store.'
-            : 'Could not complete the request. Refresh to try again.'
+            ? '密钥保存失败。请检查输入内容，并确认系统密钥库已解锁。'
+            : '请求失败，请点击「刷新」重试。'
     } finally {
         controls.forEach(control => { control.disabled = false })
     }
