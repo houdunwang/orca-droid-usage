@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Droid Usage</title>
+<style>
+    * { box-sizing: border-box }
+    body { margin: 0; padding: 16px; font: 13px/1.5 var(--orca-font-sans, system-ui); color: var(--orca-foreground); background: var(--orca-background) }
+    header, .amount { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px }
+    h1 { margin: 0; font-size: 16px }
+    p { margin: 8px 0; overflow-wrap: anywhere }
+    .muted, small { color: var(--orca-muted-foreground) }
+    article { padding: 12px 0; border-bottom: 1px solid var(--orca-border) }
+    progress { width: 100%; height: 6px; display: block; margin: 6px 0; accent-color: var(--orca-primary) }
+    details { margin-top: 18px }
+    summary, button { cursor: pointer }
+    button, input { font: inherit; color: inherit; border: 1px solid var(--orca-border); border-radius: 5px; background: var(--orca-secondary); padding: 4px 9px }
+    input { display: block; background: var(--orca-background); width: 100%; margin: 4px 0 8px }
+    button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--orca-ring); outline-offset: 2px }
+    button:disabled { opacity: .6 }
+    form { margin-top: 10px }
+    [hidden] { display: none }
+</style>
+</head>
+<body>
+<header><h1>Standard usage</h1><button id="refresh" type="button">Refresh</button></header>
+<p id="message" aria-live="polite">Checking Factory usage…</p>
+<section id="rows" aria-label="Remaining quota"></section>
+<p class="muted" id="updated"></p>
+<details id="account"><summary>Factory account</summary>
+<form id="connect">
+    <label for="key">Factory API key</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" required maxlength="4096">
+    <button type="submit">Save key</button>
+    <button type="button" id="forget" hidden>Disconnect</button>
+</form>
+<p class="muted">Create a key in Factory Settings → API Keys. Orca stores it in the system-protected secret store.</p>
+</details>
+<p id="feedback" role="alert"></p>
+<script type="module" src="./panel.js"></script>
+</body>
+</html>
