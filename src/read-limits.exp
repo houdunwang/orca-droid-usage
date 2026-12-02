@@ -1,0 +1,55 @@
+# Run only Droid's built-in usage screen in a private pseudo-terminal.
+# Never forward a terminal transcript, accept a trust prompt, or select a billing action.
+log_user 0
+set env(TERM) xterm-256color
+set stty_init "rows 64 columns 120"
+set timeout 12
+spawn -noecho [lindex $argv 0] --settings [lindex $argv 1]
+match_max 262144
+proc stop {result} {
+    catch {close}
+    puts $result
+    exit
+}
+
+expect {
+    -re {Trust this folder|Do you trust|Sign in to Factory|Please log in} {stop LOGIN}
+    -re {ctrl\+L for autonomy} {}
+    timeout {stop UNAVAILABLE}
+    eof {stop UNAVAILABLE}
+}
+# Droid can paint a startup preview before its command input is listening.
+set timeout 2
+expect {
+    -re {Trust this folder|Sign in to Factory} {stop LOGIN}
+    timeout {}
+    eof {stop UNAVAILABLE}
+}
+send -- "/limits"
+set timeout 8
+expect {
+    -re {Manage (credit|token) usage limits and overage preferences|Show credit rate limits and usage} {}
+    timeout {stop UNAVAILABLE}
+    eof {stop UNAVAILABLE}
+}
+send -- "\r"
+set timeout 14
+expect {
+    -re {When (a limit is reached|you reach a limit|you hit a limit|limits are reached)|At Limit|Configure Extra Usage on the billing page|Enable Extra Usage in settings|Switch to Droid Core models} {}
+    -re {Enterprise usage and limits are managed through your dashboard} {stop DASHBOARD}
+    timeout {stop UNAVAILABLE}
+    eof {stop UNAVAILABLE}
+}
+set screen $expect_out(buffer)
+# Only the Standard tab is meaningful to this plugin.
+regsub -all {\x1b\[[0-?]*[ -/]*[@-~]} $screen "" clean
+set tab [string last "◉ Standard" $clean]
+if {$tab < 0} {stop UNAVAILABLE}
+set result {}
+foreach line [split [string range $clean $tab end] "\n"] {
+    if {[regexp {│\s*(5-hour|Weekly|Monthly)\s+([0-9]{1,3})%\s+(?:↻\s*([^│\r\n]+)|Use Droid to start)} $line -> label used reset]} {
+        dict set result $label [join [list $label $used [string trim $reset]] "\t"]
+    }
+}
+if {![dict size $result]} {stop UNAVAILABLE}
+stop [join [dict values $result] "\n"]

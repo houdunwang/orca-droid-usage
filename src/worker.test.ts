@@ -11,9 +11,10 @@ test('connect, expand, refresh and disconnect through the same APIs as the sideb
         requests++
         return Response.json({ limits: { standard: { fiveHour: window, weekly: window, monthly: window } } })
     }
-    const worker = await mountWorker(plugin, { host })
+    const local = async () => ({ label: 'Standard usage', rows: [{ label: '5h', remaining: 90, reset: null }], message: '' })
+    const worker = await mountWorker({ ...plugin, default: orca => plugin.default(orca, local) }, { host })
     try {
-        assert.equal((await worker.request('usage.get')).label, 'Connect')
+        assert.equal((await worker.request('usage.refresh')).source, 'Droid CLI')
         assert.equal(requests, 0)
         const connected = await worker.request('usage.connect', { key: secret })
         assert.equal(connected.rows.length, 3)
@@ -24,7 +25,7 @@ test('connect, expand, refresh and disconnect through the same APIs as the sideb
         await worker.request('usage.refresh')
         assert.equal(requests, 2)
         assert.equal((await worker.request('usage.disconnect')).connected, false)
-        assert.equal((await worker.request('usage.get')).rows.length, 0)
+        assert.equal((await worker.request('usage.get')).rows[0].remaining, 90)
         assert.equal(JSON.stringify(worker.posts).includes(secret), false)
         assert.deepEqual(worker.refusals, [])
     } finally {

@@ -7,24 +7,26 @@ Show your Factory Droid Standard quota in the Orca desktop status bar. The item 
 Requires Orca desktop 1.4.248 or later, with plugins enabled.
 
 ```sh
-orca plugin install houdunwang/orca-droid-usage@v0.1.0
+orca plugin install houdunwang/orca-droid-usage@v0.2.0
 ```
 
 Review the publisher and requested access in Orca. If the CLI prints an approval command, run that exact command to finish installing.
 
-1. Open **Droid Usage** (gauge icon) in Orca’s right sidebar.
-2. Under **Factory account**, enter a personal Factory API key and select **Save key**. Create one in [Factory API Keys](https://app.factory.ai/settings/api-keys).
-3. Compare the result with the Standard pool in Droid’s `/limits`. The plugin refreshes at startup, after you save a key and every five minutes while enabled. Select **Refresh** for an immediate check.
+On macOS, the plugin automatically reads the signed-in Droid CLI. The status bar fills in after a few seconds. Open **Droid Usage** in the right sidebar to refresh manually. Usage is checked at startup and every five minutes. Compare it with the Standard tab in Droid’s `/limits`.
 
-## What it reads
+## How the CLI connection works
 
-The worker makes a read-only request to `https://api.factory.ai/api/billing/limits`. The response determines the available windows and whether usage is personal or shared with your organization. Uncapped windows display **Unlimited**. Accounts without rolling quotas and failed requests show a status message. This version supports Factory’s default API region and the Standard pool. [Factory billing API](https://docs.factory.com/api-reference/organization)
+The worker starts Droid in a short-lived private terminal using Expect (included on the tested Mac), selects the built-in `/limits` command, reads the Standard quota rows and closes the terminal. Droid handles its existing login. The plugin reads the quota text and the relative reset times shown by Droid. Windows users can connect an API key. On Linux the CLI reader also requires Expect; Linux has not been verified on a desktop.
 
-The only requested Orca capability is `secrets:own`. The key is stored using Orca’s OS-protected secret store and sent only to the Factory endpoint. **Disconnect** deletes the saved key. You can revoke it in Factory.
+The reader uses the first eligible folder already trusted in Droid’s user settings. It skips folders with a local `.factory` configuration. It supplies process-only English UI settings, disables user hooks and substitutes an inert status line for the probe. If Droid asks for sign-in or trust, open it yourself and complete setup. CLI display changes can require a plugin update.
+
+**Optional API connection.** Open the sidebar, expand **Use an API key (optional)**, and save a personal key from [Factory API Keys](https://app.factory.ai/settings/api-keys). Existing saved keys take precedence. Select **Use Droid CLI** to remove the key and switch back. API mode uses the default-region billing endpoint and reports exact reset times when available. [Factory billing API](https://docs.factory.com/api-reference/organization)
+
+Orca runs the plugin as a trusted Node.js worker. Its only declared host capability is `secrets:own`, used for the optional API key. In CLI mode the plugin does not open Droid’s credential files or retrieve its tokens.
 
 ## 中文安装说明
 
-运行上方安装命令，核对权限并完成安装。在 Orca 右侧栏打开 **Droid Usage**，展开 **Factory account**，粘贴自己的 Factory API Key 并点击 **Save key**。底部默认显示剩余额度最低的周期，点击可展开三个周期，悬停查看本地时间的重置点。首次使用可以用 Droid 的 `/limits` 核对 Standard 额度。
+在已登录 Droid 的 Mac 上，执行上面的安装命令并确认 Orca 插件权限，稍等几秒即可看到额度。底部默认显示剩余额度最低的周期，点击展开、悬停查看重置时间。侧栏可立即刷新。CLI 显示的重置时间是近似值；如提示登录或工作目录未受信任，请先在 Droid 本身完成设置。
 
 ## Development
 

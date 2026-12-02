@@ -47,6 +47,7 @@ export function allowance(row) {
 
 export function resetTime(row) {
     if (row.remaining === null) return 'No cap'
+    if (row.resetHint) return 'Resets in about ' + row.resetHint
     if (!row.reset) return 'No active window'
     return 'Resets ' + new Date(row.reset).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 }

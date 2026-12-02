@@ -2,7 +2,7 @@
     "manifestVersion": 2,
     "id": "droid-usage",
     "name": "Droid Usage for Orca",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Track Factory Droid quota windows and reset times in the status bar.",
     "repository": "https://github.com/houdunwang/orca-droid-usage",
     "license": "MIT",

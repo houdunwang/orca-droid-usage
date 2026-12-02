@@ -1,7 +1,7 @@
 import { allowance, resetTime } from './usage.mjs'
 
 const $ = id => document.getElementById(id)
-let firstRender = true
+
 
 function render(state) {
     $('message').textContent = state.message
@@ -29,10 +29,8 @@ function render(state) {
         return article
     }))
     $('forget').hidden = !state.connected
-    if (firstRender || !state.connected) $('account').open = !state.connected
-    firstRender = false
-    $('updated').textContent = state.checkedAt && state.connected
-        ? 'Last checked ' + new Date(state.checkedAt).toLocaleTimeString()
+    $('updated').textContent = state.checkedAt
+        ? state.source + ' · Last checked ' + new Date(state.checkedAt).toLocaleTimeString()
         : ''
 }
 
@@ -41,7 +39,7 @@ async function run(name, input) {
     controls.forEach(control => { control.disabled = true })
     $('feedback').textContent = ''
     try {
-        render(await window.orca.plugin.request(name, input))
+        render(await window.orca.plugin.request(name, input, { timeoutMs: 55000 }))
     } catch {
         $('feedback').textContent = name === 'usage.connect'
             ? 'Could not save this key. Check the input and unlock the system key store.'

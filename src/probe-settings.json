@@ -1,0 +1,5 @@
+{
+    "locale": "en",
+    "hooks": { "hooksDisabled": true },
+    "statusLine": { "command": "/usr/bin/true" }
+}

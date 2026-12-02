@@ -1,9 +1,10 @@
 import { fetchUsage, notice, statusItem } from './usage.mjs'
+import { readLocalUsage } from './local-usage.mjs'
 
 const keyName = 'factory-api-key'
 let timer
 
-export default function activate(orca) {
+export default function activate(orca, localUsage = readLocalUsage) {
     let state = notice('Loading', 'Checking Factory usage…')
     let expanded = false
     let pending
@@ -25,11 +26,11 @@ export default function activate(orca) {
         let key
         try {
             key = await orca.secrets.get(keyName)
-            state = key ? await fetchUsage(key) : notice('Connect', 'Open Droid Usage in the right sidebar to connect your Factory API key.')
         } catch {
-            state = notice('Key unavailable', 'Unlock your system key store and refresh.')
+            // A locked secret store should not prevent reading Droid's own usage screen.
         }
-        state = { ...state, connected: Boolean(key), checkedAt: Date.now() }
+        state = key ? await fetchUsage(key) : await localUsage()
+        state = { ...state, connected: Boolean(key), source: key ? 'API key' : 'Droid CLI', checkedAt: Date.now() }
         await publish()
         return state
     }
@@ -44,7 +45,7 @@ export default function activate(orca) {
         await publish()
         return statusItem(state, expanded).tooltip
     })
-    orca.panels.handle('usage.get', async () => { await queue; return state })
+    orca.panels.handle('usage.get', () => state)
     orca.panels.handle('usage.refresh', refresh)
     orca.panels.handle('usage.connect', input => enqueue(async () => {
         const key = input?.key?.trim()

@@ -28,12 +28,12 @@
 <p id="message" aria-live="polite">Checking Factory usage…</p>
 <section id="rows" aria-label="Remaining quota"></section>
 <p class="muted" id="updated"></p>
-<details id="account"><summary>Factory account</summary>
+<details id="account"><summary>Use an API key (optional)</summary>
 <form id="connect">
     <label for="key">Factory API key</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" required maxlength="4096">
     <button type="submit">Save key</button>
-    <button type="button" id="forget" hidden>Disconnect</button>
+    <button type="button" id="forget" hidden>Use Droid CLI</button>
 </form>
 <p class="muted">Create a key in Factory Settings → API Keys. Orca stores it in the system-protected secret store.</p>
 </details>
